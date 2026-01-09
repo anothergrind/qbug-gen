@@ -4,6 +4,8 @@ Overview
 --------
 This project explores applying AI and machine learning techniques to improve software testing for quantum software engineers. The focus is on distinguishing real errors from hardware noise and generating test circuits (including intentionally buggy circuits) to help evaluate and harden quantum programs.
 
+Supervised by: Jiyuan Wang and Soneya Hossain
+
 Goals
 -----
 - Improve testing workflows for quantum software (QSE).
@@ -13,7 +15,7 @@ Goals
 Repository structure (high level)
 -------------------------------
 - `quantum_circuit_generator.py`, `random_circuit_generator.py` — circuit generators and helpers.
-- `sonya_cirq_rcg.py`, `sonya_qiskit_rcg.py` — example backends/adapters.
+- `sonya_cirq_rcg.py`, `sonya_qiskit_rcg.py` — examples from Professor Hossain.
 - `AI/LLMs/` — experiments and prompts for LLM-driven circuit generation.
 - Notebooks (`*.ipynb`) — interactive exploration and demos.
 
