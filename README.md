@@ -64,4 +64,4 @@ Contributions and experiment results are welcome. Please open an issue or submit
 
 License
 -------
-Add a license file if you plan to publish or share this work publicly.
+This project is licensed under the MIT License. See the LICENSE file for details.
