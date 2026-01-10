@@ -21,7 +21,3 @@ Usage notes
 - Keep prompts focused: specify target backend, qubit counts, gate sets, and bug types (e.g., gate omission, wrong angle, qubit swap).
 - Use generated circuits in the repository's generator scripts and notebooks to validate ML-based noise/error classification.
 
-Ideas / next prompts
--------------------
-- Request synthetic datasets: run large batches of randomized circuits with and without injected bugs to train classifiers.
-- Ask the LLM to produce minimal reproducible examples for each backend.
