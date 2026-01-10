@@ -6,6 +6,9 @@ only random choices. They are useful for benchmarks, noise studies, and ML datas
 automated synthesis literature.
 """
 
+# Inspiration from Soneya
+# TODO: Flesh out the Cirq RCG with bugs (similar to what I have on qiskit_rcg.py)
+
 import cirq
 import random
 def random_cirq_circuit(n_qubits, depth):

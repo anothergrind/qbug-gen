@@ -1,5 +1,5 @@
 """
-quantum_circuit_generator.py
+qiskit_rcg.py
 
 Generate random quantum circuits, inject simple artificial "bugs",
 and compare ideal vs noisy simulation using Qiskit Aer.
