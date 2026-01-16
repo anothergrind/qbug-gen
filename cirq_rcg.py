@@ -6,7 +6,6 @@ only random choices. They are useful for benchmarks, noise studies, and ML datas
 automated synthesis literature.
 """
 
-# Inspiration from Soneya
 # TODO: Flesh out the Cirq RCG with bugs (similar to what I have on qiskit_rcg.py)
 
 import sys
@@ -25,29 +24,29 @@ def get_user_input():
         print(f"Invalid input for number of qubits: {e}")
         sys.exit(1)
 
-    one_qubit_gates = [cirq.H, cirq.X, cirq.Y, cirq.Z]
-    two_qubit_gates = [cirq.CNOT, cirq.CZ, cirq.SWAP]
+    available_one_qubit_gates = ["h", "x", "y", "z"]
+    available_two_qubit_gates = ["cnot", "cz", "swap"]
     
-    print(f"Available gates: {','.join(one_qubit_gates)}")
+    print(f"Available one-qubit gates: {', '.join(available_one_qubit_gates)}")
     selected_one_gates = input(
-        "Enter the one qubit gates to include (comma-separated): "
+        "Enter the one-qubit gates to include (comma-separated): "
     ).split(",")
 
-    selected_one_gates = [gate.strip() for gate in selected_one_gates]
+    selected_one_gates = [gate.strip().lower() for gate in selected_one_gates]
     for gate in selected_one_gates:
-        if gate not in one_qubit_gates:
+        if gate not in available_one_qubit_gates:
             print(f"Invalid gate selected: {gate}")
             sys.exit(1)
 
-    print(f"Available gates: {','.join(two_qubit_gates) }")
+    print(f"Available two-qubit gates: {', '.join(available_two_qubit_gates)}")
     selected_two_gates = input(
-        "Enter the two qubit gates to include (comma-separated): "
+        "Enter the two-qubit gates to include (comma-separated): "
     ).split(",")
 
-    selected_two_gates = [gate.strip() for gate in selected_two_gates]
+    selected_two_gates = [gate.strip().lower() for gate in selected_two_gates]
     for gate in selected_two_gates:
-        if gate not in two_qubit_gates:
-            print(f"Invaid gate selected: {gate}")
+        if gate not in available_two_qubit_gates:
+            print(f"Invalid gate selected: {gate}")
             sys.exit(1)
 
     try:
@@ -55,32 +54,56 @@ def get_user_input():
             input("Enter the circuit depth (number of layers): ")
         )
         if circuit_depth <= 0:
-            raise ValueError("Circuit depth must be positive")
+            raise ValueError("Circuit depth must be positive.")
     except ValueError as e:
         print(f"Invalid input for circuit depth: {e}")
         sys.exit(1)
 
-    return(
-        num_qubits,
-        selected_one_gates,
-        selected_two_gates,
-        circuit_depth,
-    )
+    return num_qubits, selected_one_gates, selected_two_gates, circuit_depth
 
-def random_cirq_circuit(n_qubits, depth):
-    qubits = cirq.LineQubit.range(n_qubits)
+""" Build a random quantum circuit with user-selected gates """
+def build_circuit(num_qubits, selected_one_gates, selected_two_gates, circuit_depth):
+    qubits = cirq.LineQubit.range(num_qubits)
     circuit = cirq.Circuit()
-    one_qubit_gates = [cirq.X, cirq.Y, cirq.Z, cirq.H]
-    two_qubit_gates = [cirq.CNOT, cirq.CZ, cirq.SWAP]
-    for _ in range(depth):
-        if random.random() < 0.7:
+    
+    # map names -> gates
+    gate_map = {
+        "h": cirq.H,
+        "x": cirq.X,
+        "y": cirq.Y,
+        "z": cirq.Z,
+        "cnot": cirq.CNOT,
+        "cz": cirq.CZ,
+        "swap": cirq.SWAP,
+    }
+    
+    one_qubit_gates = [gate_map[g] for g in selected_one_gates]
+    two_qubit_gates = [gate_map[g] for g in selected_two_gates]
+    
+    # circuit with 60% single, 40% double
+    for _ in range(circuit_depth):
+        if random.random() < 0.6:
             gate = random.choice(one_qubit_gates)
             q = random.choice(qubits)
             circuit.append(gate(q))
         else:
-            gate = random.choice(two_qubit_gates)
-            q1, q2 = random.sample(qubits, 2)
-            circuit.append(gate(q1, q2))
+            if num_qubits >= 2:
+                gate = random.choice(two_qubit_gates)
+                q1, q2 = random.sample(qubits, 2)
+                circuit.append(gate(q1, q2))
+            else:
+                # go back to single if there's only one
+                gate = random.choice(one_qubit_gates)
+                circuit.append(gate(qubits[0]))
+
     return circuit
-c = random_cirq_circuit(n_qubits=5, depth=20)
-print(c)
+
+def main():
+    num_qubits, selected_one_gates, selected_two_gates, circuit_depth = get_user_input()
+    circuit = build_circuit(num_qubits, selected_one_gates, selected_two_gates, circuit_depth)
+    print("\nGenerated circuit:")
+    print(circuit)
+
+
+if __name__ == "__main__":
+    main()
