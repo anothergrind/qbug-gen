@@ -61,7 +61,8 @@ def get_user_input():
 
     return num_qubits, selected_one_gates, selected_two_gates, circuit_depth
 
-""" Build a random quantum circuit with user-selected gates """
+""" Build a random quantum circuit with user-selected gates 
+"""
 def build_circuit(num_qubits, selected_one_gates, selected_two_gates, circuit_depth):
     qubits = cirq.LineQubit.range(num_qubits)
     circuit = cirq.Circuit()
@@ -98,11 +99,37 @@ def build_circuit(num_qubits, selected_one_gates, selected_two_gates, circuit_de
 
     return circuit
 
+"""
+Purpose: Add bugs to an initial quantum circuit
+"""
+def add_bugs(circuit, bug_flip_gate=True, bug_wrong_target=True):
+    buggy_circuit = cirq.Circuit()
+
+    for moment in circuit:
+        for operation in moment:
+            if bug_flip_gate and random.random() < 0.1:
+                qbit = list(operation.qubits)[0]
+                buggy_circuit.append(cirq.X(qbit))
+            elif bug_wrong_target and len(operation.qubits) == 2: 
+                if random.random() < 0.1:
+                    q0, q1 = operation.qubits
+                    buggy_circuit.append(operation.gate(q1, q0)) # swapping order for selected_two_gates
+                else:
+                    buggy_circuit.append(operation)
+            else:
+                buggy_circuit.append(operation)
+
+    return buggy_circuit
+
 def main():
     num_qubits, selected_one_gates, selected_two_gates, circuit_depth = get_user_input()
     circuit = build_circuit(num_qubits, selected_one_gates, selected_two_gates, circuit_depth)
-    print("\nGenerated circuit:")
+    print("\nGenerated Initial Circuit:")
     print(circuit)
+
+    buggy_circuit = add_bugs(circuit)
+    print("\nGenerated Buggy Circuit")
+    print(buggy_circuit)
 
 
 if __name__ == "__main__":
