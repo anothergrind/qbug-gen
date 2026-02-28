@@ -1,0 +1,51 @@
+# Mutation Testing Starter Guide (Friday Scope)
+
+This version is intentionally narrow: the only required demo outcome is **gate add + gate remove**.
+
+## Scope lock (what is in / out)
+
+### In scope
+- `GateAddition.mutate()` in `gate_add.py`
+- `GateDeletion.mutate()` in `gate_delete.py`
+- One demo run showing the same base circuit, then:
+	- one add mutant
+	- one remove mutant
+
+### Out of scope for Friday
+- Equivalent substitution (`equivalent_gate.py`)
+- Measurement insertion/deletion (`measurement_mutator.py`)
+- Full mutation framework polish or advanced reporting
+
+## Team split (3 people, low overhead)
+
+### Freshman (Remove owner)
+- Own `GateDeletion.mutate()` end-to-end.
+- Verify behavior on:
+	- normal circuit with gates
+	- edge case with no removable gates
+
+### Sophomore (Add owner)
+- Own `GateAddition.mutate()` end-to-end.
+- Verify behavior on:
+	- single-qubit gate insertion
+	- optional two-qubit insertion when possible
+
+### Junior (Integration owner)
+- Build/maintain one minimal demo script or notebook that:
+	- creates a base circuit
+	- runs add mutation once
+	- runs remove mutation once
+	- prints or draws original vs mutated circuits
+- Keep interfaces aligned with `MutationOperator` in `base.py`.
+
+## Deliverable definition (Friday)
+- Demo runs without crashing.
+- Add and remove each produce a visibly changed circuit.
+- Original circuit remains unchanged (mutations are on copies).
+- Team can explain, in plain language, what was added and what was removed.
+
+## Practical completion checklist
+- `GateDeletion` implemented and exercised at least once.
+- `GateAddition` implemented and exercised at least once.
+- Single command/cell to run the demo from start to finish.
+- No work blocked by out-of-scope operators.
