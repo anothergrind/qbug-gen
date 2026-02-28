@@ -18,19 +18,19 @@ This version is intentionally narrow: the only required demo outcome is **gate a
 
 ## Team split (3 people, low overhead)
 
-### Freshman (Remove owner)
+### Huzzaifa
 - Own `GateDeletion.mutate()` end-to-end.
 - Verify behavior on:
 	- normal circuit with gates
 	- edge case with no removable gates
 
-### Sophomore (Add owner)
+### Akshaj
 - Own `GateAddition.mutate()` end-to-end.
 - Verify behavior on:
 	- single-qubit gate insertion
 	- optional two-qubit insertion when possible
 
-### Junior (Integration owner)
+### Kamsi
 - Build/maintain one minimal demo script or notebook that:
 	- creates a base circuit
 	- runs add mutation once
