@@ -29,8 +29,7 @@ Useful Qiskit concepts:
 
 from __future__ import annotations
 
-import random  # noqa: F401 — you'll use this in the TODO below
-
+import random
 from qiskit import QuantumCircuit
 
 from .base import MutationOperator
@@ -41,21 +40,18 @@ class GateDeletion(MutationOperator):
     """Deletes a single randomly chosen non-measurement gate."""
 
     def mutate(self, qc: QuantumCircuit) -> QuantumCircuit:
-        # Step 1: get all (index, instruction) pairs that are not measurements.
-        # get_gate_instrs() is in circuit_utils.py — read it before using it.
+        # TODO (1): get all (index, instruction) pairs that are not measurements.
         gate_instrs = get_gate_instrs(qc)
 
-        # Step 2: if there are no gates to delete, return an unchanged copy.
+        # TODO (2): if there are no gates to delete, return an unchanged copy.
         if not gate_instrs:
             return qc.copy()
 
-        # TODO: delete one randomly selected non-measurement instruction.
+        # TODO (3): delete one randomly selected non-measurement instruction.
         # Requirements:
         #   - Selection should be random across eligible gate instructions.
         #   - Use helper utilities rather than rewriting deletion logic here.
         #   - Return a new circuit object.
+        delete_position = random.choice(gate_instrs)[0]
 
-        # Completion check:
-        #   - Output circuit has exactly one fewer non-measurement instruction.
-        #   - Measurement instructions are never selected for deletion.
-        raise NotImplementedError
+        return drop_at(qc, delete_position)
