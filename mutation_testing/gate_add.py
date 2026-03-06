@@ -48,7 +48,7 @@ from qiskit.circuit.library import (
     CXGate, CZGate,                              # two-qubit
 )
 
-from base import MutationOperator
+from .base import MutationOperator
 
 # Candidate gates to insert — matches the gate set used in qiskit_rcg.py.
 # Add more from qiskit.circuit.library as needed.
