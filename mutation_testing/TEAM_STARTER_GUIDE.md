@@ -22,7 +22,7 @@ This version is intentionally narrow: the only required demo outcome is **gate a
 
 ### Huzzaifa
 
-- Own `MeasurementDeletion.mutate()` in `measurement_mutator.py` end-to-end.
+- Own `MeasurementDeletion.mutate()` in `measurement_delete.py` end-to-end.
 - Verify behavior on:
   - circuit with one or more measurements
   - edge case with no measurements
@@ -36,7 +36,7 @@ This version is intentionally narrow: the only required demo outcome is **gate a
 
 ### Kamsi
 
-- Own `MeasurementInsertion.mutate()` in `measurement_mutator.py` end-to-end.
+- Own `MeasurementInsertion.mutate()` in `measurement_insert.py` end-to-end.
 - Verify behavior on:
   - circuit with and without pre-existing measurements
   - confirm output has one extra measurement and one extra classical bit
