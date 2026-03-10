@@ -22,26 +22,24 @@ This version is intentionally narrow: the only required demo outcome is **gate a
 
 ### Huzzaifa
 
-- Own `GateDeletion.mutate()` end-to-end.
+- Own `MeasurementDeletion.mutate()` in `measurement_mutator.py` end-to-end.
 - Verify behavior on:
-  - normal circuit with gates
-  - edge case with no removable gates
+  - circuit with one or more measurements
+  - edge case with no measurements
 
 ### Akshaj
 
-- Own `GateAddition.mutate()` end-to-end.
+- Own `EquivalentGateSubstitution.mutate()` in `equivalent_gate.py` end-to-end.
 - Verify behavior on:
-  - single-qubit gate insertion
-  - optional two-qubit insertion when possible
+  - circuit with eligible gates (x, z, s, cx, cz)
+  - edge case with no eligible gates
 
 ### Kamsi
 
-- Build/maintain one minimal demo script or notebook that:
-  - creates a base circuit
-  - runs add mutation once
-  - runs remove mutation once
-  - prints or draws original vs mutated circuits
-- Keep interfaces aligned with `MutationOperator` in `base.py`.
+- Own `MeasurementInsertion.mutate()` in `measurement_mutator.py` end-to-end.
+- Verify behavior on:
+  - circuit with and without pre-existing measurements
+  - confirm output has one extra measurement and one extra classical bit
 
 ## Deliverable definition (Friday)
 
