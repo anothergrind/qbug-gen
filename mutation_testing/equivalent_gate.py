@@ -99,16 +99,13 @@ class EquivalentGateSubstitution(MutationOperator):
             return qc.copy()
 
         # TODO (1): randomly choose one eligible instruction to mutate.
+        idx, instr = random.choice(eligible)
 
         # TODO (2): obtain the equivalent replacement candidates for that
         # instruction and randomly choose one replacement sequence.
+        candidates = _equivalences(instr)
+        replacement = random.choice(candidates)
 
         # TODO (3): replace the selected instruction in a copied circuit
         # and return the result.
-
-        # Completion check:
-        #   - Gate count may change, but circuit remains syntactically valid.
-        #   - Only one original instruction position is replaced per call.
-        #   - No mutation is applied when no eligible gate exists.
-
-        raise NotImplementedError
+        return replace_at(qc.copy(), idx, replacement)
