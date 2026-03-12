@@ -108,4 +108,4 @@ class EquivalentGateSubstitution(MutationOperator):
 
         # TODO (3): replace the selected instruction in a copied circuit
         # and return the result.
-        return replace_at(qc.copy(), idx, replacement)
+        return replace_at(qc, idx, replacement)
