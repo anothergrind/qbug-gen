@@ -58,7 +58,8 @@ class MeasurementDeletion(MutationOperator):
         #   - Output has one fewer measurement instruction than input.
         #   - If input has no measurements, output is an unchanged copy.
 
-        raise NotImplementedError
+        delete_position = random.choice(meas_instrs)[0]
+        return drop_at(qc, delete_position)
 
 
 class MeasurementInsertion(MutationOperator):
