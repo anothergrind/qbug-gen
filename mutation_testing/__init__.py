@@ -1,7 +1,7 @@
 from .gate_delete import GateDeletion
 from .gate_add import GateAddition
 from .measurement_mutator import MeasurementDeletion, MeasurementInsertion
-from .equivalent_gate import EquivalentGateSubstitution
+from .gate_substitution import EquivalentGateSubstitution, ReplaceGateSubstitution
 
 __all__ = [
     "GateDeletion",
@@ -9,4 +9,5 @@ __all__ = [
     "MeasurementDeletion",
     "MeasurementInsertion",
     "EquivalentGateSubstitution",
+    "ReplaceGateSubstitution",
 ]
