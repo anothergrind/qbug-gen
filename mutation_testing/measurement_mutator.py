@@ -67,18 +67,26 @@ class MeasurementInsertion(MutationOperator):
     def mutate(self, qc: QuantumCircuit) -> QuantumCircuit:
         if not qc.qubits:
             return qc.copy()
+        
+        mutated_qc = qc.copy()
+        # TODO (1): choose a random target qubit and work on a copied circuit.
+        target = random.choice(mutated_qc.qubits)
 
-      # TODO (1): choose a random target qubit and work on a copied circuit.
+        # TODO (2): create a fresh classical destination bit for the inserted
+        # measurement (avoid overwriting existing measurement destinations).
+        point = random.randint(0, len(mutated_qc.data))
+        creg = ClassicalRegister(1, name=f"mut_m_{point}")
+        mutated_qc.add_register(creg)
+        clbit = creg[0]
 
-      # TODO (2): create a fresh classical destination bit for the inserted
-      # measurement (avoid overwriting existing measurement destinations).
+        # TODO (3): construct a measurement instruction and insert it at a
+        # random location in qc.data, then return the mutated copy.
+        meas_instr = CircuitInstruction(operation=Measure(), qubits=[target], clbits=[clbit])
 
-      # TODO (3): construct a measurement instruction and insert it at a
-      # random location in qc.data, then return the mutated copy.
+        # Completion check:
+        #   - Output has one additional measurement instruction.
+        #   - Output has one additional classical bit/register element.
+        #   - Works for both circuits with and without pre-existing measures.
 
-      # Completion check:
-      #   - Output has one additional measurement instruction.
-      #   - Output has one additional classical bit/register element.
-      #   - Works for both circuits with and without pre-existing measures.
-
-        raise NotImplementedError
+        mutated_qc.data.insert(point, meas_instr)
+        return mutated_qc
