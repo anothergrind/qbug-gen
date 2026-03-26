@@ -36,13 +36,26 @@ import random
 
 from qiskit import QuantumCircuit
 from qiskit.circuit import CircuitInstruction
-from qiskit.circuit.library import HGate, XGate, ZGate, TGate, CXGate, CZGate
+from qiskit.circuit.library import (
+    HGate,
+    XGate,
+    YGate,
+    ZGate,
+    SGate,
+    TGate,
+    CXGate,
+    CZGate,
+)
 
 from .base import MutationOperator
 from .circuit_utils import get_gate_instrs, replace_at
 
 
-def _equivalences(instr: CircuitInstruction) -> list[list[CircuitInstruction]] | None:
+SINGLE_QUBIT_GATES = [HGate(), XGate(), YGate(), ZGate(), SGate(), TGate()]
+TWO_QUBIT_GATES = [CXGate(), CZGate()]
+
+
+def _equivalences(instr: CircuitInstruction) -> list[list[CircuitInstruction]]:
     """Return all known equivalent sequences for instr, or None if unsupported.
 
     Each entry is a list of CircuitInstructions that together are
@@ -108,4 +121,43 @@ class EquivalentGateSubstitution(MutationOperator):
 
         # TODO (3): replace the selected instruction in a copied circuit
         # and return the result.
+        return replace_at(qc, idx, replacement)
+
+class ReplaceGateSubstitution(MutationOperator):
+    """Replace one random non-measurement gate with a different gate of the same arity."""
+
+    def mutate(self, qc: QuantumCircuit) -> QuantumCircuit:
+        # (index, CircuitInstruction) pairs for every non-measurement gate
+        gate_instrs = get_gate_instrs(qc)
+
+        # list of gates we can change (must have a valid replacement)
+        eligible = []
+        for idx, instr in gate_instrs:
+            arity = instr.operation.num_qubits
+            pool = []
+
+            if arity == 1:
+                # Add every 1-qubit gate that isn't the current gate
+                for g in SINGLE_QUBIT_GATES:
+                    if g.name != instr.operation.name:
+                        pool.append(g)
+            elif arity == 2:
+                # Add every 2-qubit gate that isn't the current gate
+                for g in TWO_QUBIT_GATES:
+                    if g.name != instr.operation.name:
+                        pool.append(g)
+            # We don't care about qubits that are greater than 2, so the pool stays empty
+
+            if pool:
+                eligible.append((idx, instr, pool))
+
+        if not eligible:
+            return qc.copy()
+
+        # Pick a random gate to replace and a random substitute from its pool
+        idx, instr, replacement_pool = random.choice(eligible)
+        new_gate = random.choice(replacement_pool)
+
+        replacement = [CircuitInstruction(new_gate, instr.qubits, instr.clbits)]
+
         return replace_at(qc, idx, replacement)
