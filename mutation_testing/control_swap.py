@@ -82,5 +82,5 @@ class ControlTargetSwap(MutationOperator):
         i, j = random.choice(list(combinations(range(len(qubits)), 2)))
         qubits[i], qubits[j] = qubits[j], qubits[i]
 
-        swapped_instr = CircuitInstruction(instr.operation, qubits)
+        swapped_instr = CircuitInstruction(instr.operation, qubits, instr.clbits)
         return replace_at(qc, idx, [swapped_instr])
