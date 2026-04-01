@@ -59,10 +59,11 @@ class ControlTargetSwap(MutationOperator):
     def mutate(self, qc: QuantumCircuit) -> QuantumCircuit:
         gate_instrs = get_gate_instrs(qc)
 
-        # Include two-qubit (CX, CZ) and three-qubit (CCX, CCZ) controlled gates.
+        # Include only two-qubit (CX, CZ) and three-qubit (CCX, CCZ) controlled gates.
         eligible = [
             (idx, instr) for idx, instr in gate_instrs
             if instr.operation.num_qubits in (2, 3)
+            and getattr(instr.operation, "name", None) in {"cx", "cz", "ccx", "ccz"}
         ]
 
         if not eligible:
