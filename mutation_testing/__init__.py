@@ -3,6 +3,7 @@ from .gate_add import GateAddition
 from .measurement_mutator import MeasurementDeletion, MeasurementInsertion
 from .gate_substitution import EquivalentGateSubstitution, ReplaceGateSubstitution
 from .control_swap import ControlTargetSwap
+from .qubit_index_swap import QubitIndexSwap
 
 __all__ = [
     "GateDeletion",
@@ -12,4 +13,5 @@ __all__ = [
     "EquivalentGateSubstitution",
     "ReplaceGateSubstitution",
     "ControlTargetSwap",
+    "QubitIndexSwap",
 ]
