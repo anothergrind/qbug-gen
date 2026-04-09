@@ -5,6 +5,7 @@ from .gate_substitution import EquivalentGateSubstitution, ReplaceGateSubstituti
 from .control_swap import ControlTargetSwap
 from .qubit_index_swap import QubitIndexSwap
 from .qubit_permutation import QubitPermutation
+from .initial_state import InitialStateMutation
 
 __all__ = [
     "GateDeletion",
@@ -16,4 +17,5 @@ __all__ = [
     "ControlTargetSwap",
     "QubitIndexSwap",
     "QubitPermutation",
+    "InitialStateMutation",
 ]
