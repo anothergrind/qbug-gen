@@ -1,0 +1,11 @@
+isSupported,Name,MutationType,Description
+true,GateDeletion,gate_deletion,"Deletes a single randomly chosen non-measurement gate from the circuit."
+true,GateAddition,gate_addition,"Inserts a single randomly chosen gate at a random position in the circuit."
+true,MeasurementDeletion,measurement_deletion,"Removes a single randomly chosen measurement instruction."
+true,MeasurementInsertion,measurement_insertion,"Inserts a new measurement on a randomly chosen qubit (adds a fresh classical bit/register)."
+true,EquivalentGateSubstitution,gate_substitution_equivalent,"Replaces a gate with a semantically equivalent sequence of gates (structural change, same behavior)."
+true,ReplaceGateSubstitution,gate_substitution_replace,"Replaces one random non-measurement gate with a different gate of the same arity."
+true,ControlTargetSwap,control_target_swap,"Rewires a randomly chosen controlled gate by swapping control/target or redirecting one qubit slot."
+true,QubitIndexSwap,qubit_index_swap,"Redirects one qubit slot of a randomly chosen gate to a different circuit qubit (or internally swaps slots if needed)."
+true,QubitPermutation,qubit_permutation,"Applies a single random non-identity qubit permutation consistently across a randomly chosen contiguous region of instructions."
+true,InitialStateMutation,initial_state_mutation,"Corrupts initial state by inserting a state-preparation gate at position 0 on a random qubit."
