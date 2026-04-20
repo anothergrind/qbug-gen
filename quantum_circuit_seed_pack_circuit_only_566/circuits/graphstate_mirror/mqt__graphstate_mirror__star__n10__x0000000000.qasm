@@ -1,0 +1,56 @@
+OPENQASM 2.0;
+include "qelib1.inc";
+qreg q[10];
+creg c[10];
+// name: graphstate_mirror_star_n10_x0000000000
+// seed_id: mqt__graphstate_mirror__star__n10__x0000000000
+// family: graphstate_mirror
+// oracle_type: mirror_identity_exact_bitstring
+h q[0];
+h q[1];
+h q[2];
+h q[3];
+h q[4];
+h q[5];
+h q[6];
+h q[7];
+h q[8];
+h q[9];
+cz q[0],q[1];
+cz q[0],q[2];
+cz q[0],q[3];
+cz q[0],q[4];
+cz q[0],q[5];
+cz q[0],q[6];
+cz q[0],q[7];
+cz q[0],q[8];
+cz q[0],q[9];
+cz q[0],q[9];
+cz q[0],q[8];
+cz q[0],q[7];
+cz q[0],q[6];
+cz q[0],q[5];
+cz q[0],q[4];
+cz q[0],q[3];
+cz q[0],q[2];
+cz q[0],q[1];
+h q[0];
+h q[1];
+h q[2];
+h q[3];
+h q[4];
+h q[5];
+h q[6];
+h q[7];
+h q[8];
+h q[9];
+measure q[0] -> c[0];
+measure q[1] -> c[1];
+measure q[2] -> c[2];
+measure q[3] -> c[3];
+measure q[4] -> c[4];
+measure q[5] -> c[5];
+measure q[6] -> c[6];
+measure q[7] -> c[7];
+measure q[8] -> c[8];
+measure q[9] -> c[9];

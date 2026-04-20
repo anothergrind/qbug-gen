@@ -1,0 +1,10 @@
+family,count,min_qubits,max_qubits,min_gates,max_gates,min_depth,max_depth
+bernstein_vazirani,120,5,12,11,32,4,11
+deutsch_jozsa_affine,96,5,12,10,32,2,12
+ghz_mirror,40,3,12,6,36,6,25
+graphstate_mirror,60,4,13,14,182,6,48
+grover_search,30,2,8,12,181,7,81
+qaoa_maxcut_mirror,40,3,7,24,294,16,114
+qft_mirror,60,3,12,14,180,12,49
+quantum_phase_estimation_exact,60,4,8,14,46,10,22
+vqe_ansatz_mirror,60,2,6,6,72,4,32

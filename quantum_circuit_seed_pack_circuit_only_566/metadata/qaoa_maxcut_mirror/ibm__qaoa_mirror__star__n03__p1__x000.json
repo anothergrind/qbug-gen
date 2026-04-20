@@ -1,0 +1,64 @@
+{
+  "benchmark_family": "qaoa",
+  "betas": [
+    0.622211
+  ],
+  "collection_mode": "normalized_instantiation_from_documented_official_tutorial_workflow",
+  "compilable_expected": true,
+  "created_on": "2026-04-13",
+  "depth": 16,
+  "expected_bitstring": "000",
+  "family": "qaoa_maxcut_mirror",
+  "fault_prone_regions": "cost-unitary CX-RZ-CX blocks; mixer RX angles; layer order; graph edge mapping",
+  "format": "OpenQASM 2.0",
+  "gammas": [
+    0.398222
+  ],
+  "gate_count": 24,
+  "graph_edges": [
+    [
+      0,
+      1
+    ],
+    [
+      0,
+      2
+    ]
+  ],
+  "graph_topology": "star",
+  "intent_summary": "Mirrorized QAOA-style Max-Cut ansatz on a star graph with 3 qubits and depth p=1.",
+  "measured_qubits": [
+    0,
+    1,
+    2
+  ],
+  "metadata_path": "metadata/qaoa_maxcut_mirror/ibm__qaoa_mirror__star__n03__p1__x000.json",
+  "metadata_version": "1.0",
+  "mirror_base_family": "qaoa_maxcut",
+  "nontrivial": true,
+  "num_clbits": 3,
+  "num_qubits": 3,
+  "oracle_bit_order": "q[0]..q[n-1]",
+  "oracle_type": "mirror_identity_exact_bitstring",
+  "p_layers": 1,
+  "qasm_path": "circuits/qaoa_maxcut_mirror/ibm__qaoa_mirror__star__n03__p1__x000.qasm",
+  "qasm_sha256": "6880c8091be2b186a76ce9941ccf3105acfffb147538e3242d1235317c8d89b8",
+  "redistribution_note": "This seed is a normalized OpenQASM circuit instantiated from an official tutorial workflow, not a verbatim tutorial code copy. Check upstream documentation terms for verbatim reuse; this pack redistributes normalized circuit instances and metadata only.",
+  "retain_decision": "retain",
+  "seed_id": "ibm__qaoa_mirror__star__n03__p1__x000",
+  "source_bucket": "official SDK tutorial / hybrid workflow",
+  "source_family": "IBM Quantum Tutorials",
+  "source_freshness_checked_on": "2026-04-13",
+  "source_primary_url": "https://quantum.cloud.ibm.com/docs/en/tutorials/quantum-approximate-optimization-algorithm",
+  "source_secondary_url": "https://mqt.readthedocs.io/projects/bench/en/latest/",
+  "variant": "mirror",
+  "verification": {
+    "expected_probability": 0.9999999999999993,
+    "statevector_norm": 0.9999999999999993,
+    "top_outcome": "000",
+    "top_probability": 0.9999999999999993,
+    "verification_method": "statevector_measurement_probability",
+    "verification_pass": true
+  },
+  "why_good_seed": "Captures hybrid-workflow circuit structure\u2014cost unitaries, mixer blocks, and layer ordering\u2014while keeping an exact identity oracle via mirrorization. Good for realistic bugs in parameterized rotations, edge wiring, and layer sequencing."
+}
