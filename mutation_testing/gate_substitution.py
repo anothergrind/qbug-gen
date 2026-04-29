@@ -111,16 +111,11 @@ class EquivalentGateSubstitution(MutationOperator):
         if not eligible:
             return qc.copy()
 
-        # TODO (1): randomly choose one eligible instruction to mutate.
+        # Randomly choose one eligible gate and one of its equivalent sequences.
         idx, instr = random.choice(eligible)
-
-        # TODO (2): obtain the equivalent replacement candidates for that
-        # instruction and randomly choose one replacement sequence.
         candidates = _equivalences(instr)
         replacement = random.choice(candidates)
 
-        # TODO (3): replace the selected instruction in a copied circuit
-        # and return the result.
         return replace_at(qc, idx, replacement)
 
 class ReplaceGateSubstitution(MutationOperator):

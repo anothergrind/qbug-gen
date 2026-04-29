@@ -10,20 +10,20 @@ Why measurements are special:
   the quantum state and write a classical bit. Deleting one means a
   qubit's value is never read; inserting one mid-circuit forces an
   early collapse. Both are realistic bug classes:
-    - "measurement omitted"      → MeasurementDeletion
-    - "premature measurement"    → MeasurementInsertion
-    - "wrong qubit measured"     → deletion + insertion on different qubit
+    - "measurement omitted"   → MeasurementDeletion
+    - "premature measurement" → MeasurementInsertion
+    - "wrong qubit measured"  → deletion + insertion on a different qubit
 
-Important for MeasurementInsertion:
-  In Qiskit, every measurement needs a target classical bit (Clbit).
-  The circuit is created with a fixed classical register (qc.clbits).
-  The easiest approach is to add a new single-bit classical register
-  to the copied circuit before inserting the measurement.
+Implementation note for MeasurementInsertion:
+  Every Qiskit measurement requires a target classical bit (Clbit).
+  Rather than reusing an existing Clbit (which would overwrite a prior
+  result), we add a fresh single-bit ClassicalRegister to the copied
+  circuit before inserting the measurement instruction.
 
-Useful Qiskit docs:
-  - Measure gate:       https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.library.Measure
-  - ClassicalRegister:  https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.ClassicalRegister
-  - CircuitInstruction: https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.CircuitInstruction
+Relevant Qiskit docs:
+  - Measure gate:        https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.library.Measure
+  - ClassicalRegister:   https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.ClassicalRegister
+  - CircuitInstruction:  https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.CircuitInstruction
   - QuantumCircuit.data: https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.QuantumCircuit#data
 """
 
@@ -48,16 +48,7 @@ class MeasurementDeletion(MutationOperator):
         if not meas_instrs:
             return qc.copy()
 
-        # TODO: delete one randomly selected measurement instruction.
-        # Requirements:
-        #   - Selection should be random across existing measurements.
-        #   - Preserve all non-measurement instructions.
-        #   - Return a copied circuit, never mutate input in place.
-
-        # Completion check:
-        #   - Output has one fewer measurement instruction than input.
-        #   - If input has no measurements, output is an unchanged copy.
-
+        # Pick one measurement at random and remove it from a copied circuit.
         delete_position = random.choice(meas_instrs)[0]
         return drop_at(qc, delete_position)
 
@@ -68,26 +59,19 @@ class MeasurementInsertion(MutationOperator):
     def mutate(self, qc: QuantumCircuit) -> QuantumCircuit:
         if not qc.qubits:
             return qc.copy()
-        
-        mutated_qc = qc.copy()
-        # TODO (1): choose a random target qubit and work on a copied circuit.
-        target = random.choice(mutated_qc.qubits)
 
-        # TODO (2): create a fresh classical destination bit for the inserted
-        # measurement (avoid overwriting existing measurement destinations).
+        mutated_qc = qc.copy()
+
+        # Choose a random qubit to measure and a random insertion point.
+        target = random.choice(mutated_qc.qubits)
         point = random.randint(0, len(mutated_qc.data))
+
+        # Add a fresh classical register so the new measurement result is
+        # stored independently and does not overwrite any existing Clbit.
         creg = ClassicalRegister(1, name=f"mut_m_{point}")
         mutated_qc.add_register(creg)
         clbit = creg[0]
 
-        # TODO (3): construct a measurement instruction and insert it at a
-        # random location in qc.data, then return the mutated copy.
         meas_instr = CircuitInstruction(operation=Measure(), qubits=[target], clbits=[clbit])
-
-        # Completion check:
-        #   - Output has one additional measurement instruction.
-        #   - Output has one additional classical bit/register element.
-        #   - Works for both circuits with and without pre-existing measures.
-
         mutated_qc.data.insert(point, meas_instr)
         return mutated_qc

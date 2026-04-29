@@ -4,7 +4,7 @@ Gate Addition Mutation Operator
 Inserts a randomly chosen gate into the circuit at a random position.
 
 What this operator does:
-  1. Pick a random gate from the candidate set below.
+  1. Pick a random gate from the candidate set (single- or two-qubit).
   2. Apply it to a random qubit (or qubit pair for 2-qubit gates).
   3. Pick a random insertion point in qc.data.
   4. Return a new circuit with that gate spliced in.
@@ -12,29 +12,11 @@ What this operator does:
 This models bugs like "extra gate applied" or "incorrect gate ordering"
 from the benchmark taxonomy.
 
-Design decisions you'll need to make:
-  - Should 2-qubit gates (cx) be included? They require two distinct qubits.
-  - Should the gate always act on a qubit already in the circuit?
-    (Simplest answer: yes — use random.choice(qc.qubits).)
-
-Useful Qiskit concepts:
-  - qc.qubits — list of Qubit objects in the circuit.
-    Docs: https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.QuantumCircuit#qubits
-
-  - CircuitInstruction(gate, qubits) — wraps a gate + its target qubits
-    into an instruction you can insert into qc.data.
-    Example:
-      from qiskit.circuit import CircuitInstruction
-      from qiskit.circuit.library import HGate
-      instr = CircuitInstruction(HGate(), [qubit])
-    Docs: https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.CircuitInstruction
-
-  - qc.data.insert(i, instr) — inserts instr at position i in the
-    instruction list (0 = before everything, len(qc.data) = after everything).
-    Docs: https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.QuantumCircuit#data
-
-  - Gate library reference:
-    https://docs.quantum.ibm.com/api/qiskit/circuit_library
+Relevant Qiskit docs:
+  - qc.qubits:          https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.QuantumCircuit#qubits
+  - CircuitInstruction: https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.CircuitInstruction
+  - qc.data / insert:   https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.QuantumCircuit#data
+  - Gate library:       https://docs.quantum.ibm.com/api/qiskit/circuit_library
 """
 
 from __future__ import annotations
@@ -69,14 +51,8 @@ class GateAddition(MutationOperator):
         if not qc.qubits:
             return qc.copy()
 
-        # TODO (1): choose a gate pool based on the configuration.
-        # Requirements:
-        #   - Always allow single-qubit gates.
-        #   - Allow two-qubit gates only when include_two_qubit=True and
-        #     the circuit has at least two qubits.
-        #   - Randomly select one gate from the resulting pool.
-        
-        # create a copy of gate pool
+        # Build the gate pool: always include single-qubit gates; add
+        # two-qubit gates only when enabled and the circuit is large enough.
         gate_pool = list(SINGLE_QUBIT_GATES)
 
         if self.include_two_qubit and len(qc.qubits) >= 2:
@@ -84,14 +60,8 @@ class GateAddition(MutationOperator):
 
         gate = random.choice(gate_pool)
 
-        
-        # TODO (2): build a valid CircuitInstruction for the chosen gate.
-        # Requirements:
-        #   - Respect gate arity (1-qubit vs 2-qubit).
-        #   - For 2-qubit gates, choose two distinct qubits.
-        #   - Use circuit qubits only (do not create new qubits).
-        
-        # build instruction
+        # Build a CircuitInstruction for the chosen gate.
+        # Two-qubit gates need two *distinct* qubits; single-qubit gates pick any one.
         if gate.num_qubits == 1:
             qubit = random.choice(qc.qubits)
             instruction = CircuitInstruction(gate, [qubit], [])
@@ -99,14 +69,8 @@ class GateAddition(MutationOperator):
             qubits = random.sample(qc.qubits, 2)
             instruction = CircuitInstruction(gate, qubits, [])
 
-        # TODO (3): insert that instruction into a copied circuit.
-        # Requirements:
-        #   - Do not mutate the input circuit in place.
-        #   - Insertion position should be random and can be anywhere
-        #     from start to end of qc.data.
-        #   - Return the mutated copy.
-        
-        # copy circuit
+        # Insert the instruction at a random position (0 = before all gates,
+        # len(data) = after all gates) without touching the original circuit.
         qc_copy = qc.copy()
 
         insert_position = random.randint(0, len(qc_copy.data))
