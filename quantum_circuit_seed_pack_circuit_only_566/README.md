@@ -32,6 +32,15 @@ A second important design choice is that many public quantum benchmark ecosystem
 - quantum_phase_estimation_exact: 60
 - vqe_ansatz_mirror: 60
 
+## Verified Family Counts
+
+- bernstein_vazirani: 120
+- deutsch_jozsa_affine: 96
+- grover_search: 30
+- graphstate_mirror: 60
+- qft_mirror: 60
+- quantum_phase_estimation_exact: 60
+
 ## Oracle counts
 
 - exact_bitstring: 276
