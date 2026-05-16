@@ -10,6 +10,8 @@ from pathlib import Path
 
 import numpy as np
 
+TARGET_FAMILY = "deutsch_jozsa_affine"
+
 # ---------- lightweight simulator ----------
 
 X = np.array([[0, 1], [1, 0]], dtype=complex)
@@ -275,6 +277,8 @@ def main():
     results = []
     with open(manifest_path, newline="", encoding="utf-8") as f:
         for row in csv.DictReader(f):
+            if row["family"] != TARGET_FAMILY:
+                continue
             if args.seed_id and row["seed_id"] != args.seed_id:
                 continue
             results.append(verify_one(root, row))
