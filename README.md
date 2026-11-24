@@ -68,21 +68,22 @@ The pipeline maps directly onto the benchmark design: start from **correct seed 
 ### 1. Mutation testing framework (`mutation_testing/`)
 A pluggable Qiskit-based engine for injecting single, labeled software bugs into a circuit. Every operator subclasses `MutationOperator` ([base.py](mutation_testing/base.py)) and implements `mutate(qc) -> QuantumCircuit`, returning a mutated **copy** so the seed is never modified in place. Shared circuit-traversal helpers live in [circuit_utils.py](mutation_testing/circuit_utils.py).
 
-Eleven operators are implemented (see [mutations.csv](mutation_testing/mutations.csv) for the authoritative registry):
+Twelve operators are implemented, grouped into five sections with one file each (see [mutations.csv](mutation_testing/mutations.csv) for the authoritative registry):
 
-| Operator | Bug class modeled |
-|---|---|
-| `GateDeletion` | gate omission |
-| `GateAddition` | extra / misordered gate |
-| `MeasurementDeletion` | measurement omitted |
-| `MeasurementInsertion` | premature measurement |
-| `EquivalentGateSubstitution` | structural change, identical behavior (stresses oracle strength) |
-| `ReplaceGateSubstitution` | wrong gate of the same arity |
-| `ControlTargetSwap` | wrong control/target wiring |
-| `ControlState` | gate fires on the wrong control state (e.g. \|0⟩ instead of \|1⟩) |
-| `QubitIndexSwap` | off-by-one qubit index |
-| `QubitPermutation` | wrong qubit layout across a region |
-| `InitialStateMutation` | wrong initial state |
+| Section | Operator | Bug class modeled |
+|---|---|---|
+| Gates ([gates.py](mutation_testing/gates.py)) | `GateAddition` | extra / misordered gate |
+| | `GateDeletion` | gate omission |
+| | `ReplaceGateSubstitution` | wrong gate of the same arity |
+| | `EquivalentGateSubstitution` | structural change, identical behavior (stresses oracle strength) |
+| Controlled gates ([controlled.py](mutation_testing/controlled.py)) | `ControlTargetSwap` | wrong control/target wiring |
+| | `ControlState` | gate fires on the wrong control state (e.g. \|0⟩ instead of \|1⟩) |
+| Qubit wiring ([wiring.py](mutation_testing/wiring.py)) | `QubitIndexSwap` | off-by-one qubit index |
+| | `QubitPermutation` | wrong qubit layout across a region |
+| Measurement ([measurement.py](mutation_testing/measurement.py)) | `MeasurementDeletion` | measurement omitted |
+| | `MeasurementInsertion` | premature measurement |
+| State and phase ([state.py](mutation_testing/state.py)) | `InitialStateMutation` | wrong initial state |
+| | `GlobalPhaseMutation` | lost global phase (only detectable by comparing unitaries) |
 
 - [demo.ipynb](mutation_testing/demo.ipynb) — runnable walkthrough exercising each operator on a base circuit.
 - [TEAM_STARTER_GUIDE.md](mutation_testing/TEAM_STARTER_GUIDE.md) — onboarding / scoping notes for contributors.
@@ -120,15 +121,14 @@ qse/
 ├── mutation_testing/                          # bug-injection engine (Qiskit)
 │   ├── base.py                                # MutationOperator abstract base
 │   ├── circuit_utils.py                       # shared circuit-traversal helpers
-│   ├── gate_add.py / gate_delete.py           # gate add / delete operators
-│   ├── gate_substitution.py                   # equivalent + replace substitution
-│   ├── measurement_mutator.py                 # measurement insert / delete
-│   ├── control_swap.py                        # control/target swap
-│   ├── control_state.py                       # flip which control state fires
-│   ├── qubit_index_swap.py / qubit_permutation.py
-│   ├── initial_state.py                       # initial-state corruption
+│   ├── gates.py                               # add / delete / replace / equivalent gate
+│   ├── controlled.py                          # control/target swap, control state
+│   ├── wiring.py                              # qubit index swap, qubit permutation
+│   ├── measurement.py                         # measurement insert / delete
+│   ├── state.py                               # initial state, global phase
+│   ├── test_mutations.py                      # equivalent-mutant checks (pytest)
 │   ├── mutations.csv                          # registry of supported operators
-│   ├── demo.ipynb                             # runnable demo of all operators
+│   ├── demo.ipynb                             # runnable demo, one section per file
 │   └── TEAM_STARTER_GUIDE.md
 ├── quantum_circuit_seed_pack_circuit_only_566/  # 566 verified seed circuits
 │   ├── circuits/<family>/*.qasm

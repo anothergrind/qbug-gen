@@ -1,23 +1,25 @@
-from .gate_delete import GateDeletion
-from .gate_add import GateAddition
-from .measurement_mutator import MeasurementDeletion, MeasurementInsertion
-from .gate_substitution import EquivalentGateSubstitution, ReplaceGateSubstitution
-from .control_swap import ControlTargetSwap
-from .control_state import ControlState
-from .qubit_index_swap import QubitIndexSwap
-from .qubit_permutation import QubitPermutation
-from .initial_state import InitialStateMutation
+from .gates import GateAddition, GateDeletion, ReplaceGateSubstitution, EquivalentGateSubstitution
+from .controlled import ControlTargetSwap, ControlState
+from .wiring import QubitIndexSwap, QubitPermutation
+from .measurement import MeasurementDeletion, MeasurementInsertion
+from .state import InitialStateMutation, GlobalPhaseMutation
 
 __all__ = [
-    "GateDeletion",
+    # gates
     "GateAddition",
-    "MeasurementDeletion",
-    "MeasurementInsertion",
-    "EquivalentGateSubstitution",
+    "GateDeletion",
     "ReplaceGateSubstitution",
+    "EquivalentGateSubstitution",
+    # controlled gates
     "ControlTargetSwap",
     "ControlState",
+    # qubit wiring
     "QubitIndexSwap",
     "QubitPermutation",
+    # measurement
+    "MeasurementDeletion",
+    "MeasurementInsertion",
+    # state and phase
     "InitialStateMutation",
+    "GlobalPhaseMutation",
 ]

@@ -1,6 +1,8 @@
 """
-MeasurementDeletion: removes one random measurement ("missing measurement" bug).
-MeasurementInsertion: measures a random qubit at a random point ("measuring too early" bug).
+Measurement mutations: missing or premature measurements.
+
+    MeasurementDeletion   removes a random measurement
+    MeasurementInsertion  measures a random qubit at a random point
 """
 
 import random

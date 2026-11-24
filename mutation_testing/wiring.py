@@ -1,12 +1,13 @@
 """
-QubitPermutation: picks a run of consecutive instructions and shuffles which
-qubits they act on, using the same mapping for every instruction in the run
-("block written on the wrong qubits" bug).
+Qubit wiring mutations: gates acting on the wrong qubits.
 
-Example with the mapping q0 -> q1, q1 -> q0:
-    H(q0), CX(q0, q1)   ->   H(q1), CX(q1, q0)
-
-Measurements in the run are rewired too; classical bits never change.
+    QubitIndexSwap    moves one qubit of a random gate onto a different qubit,
+                      e.g. H(q0) -> H(q2). If the circuit has no spare qubit for
+                      that gate, two of the gate's own qubits are swapped instead.
+    QubitPermutation  picks a run of consecutive instructions and shuffles which
+                      qubits they act on, using the same mapping for all of them,
+                      e.g. with q0 <-> q1:  H(q0), CX(q0, q1) -> H(q1), CX(q1, q0).
+                      Measurements in the run are rewired too; classical bits never change.
 """
 
 import random
@@ -15,6 +16,38 @@ from qiskit import QuantumCircuit
 from qiskit.circuit import CircuitInstruction
 
 from .base import MutationOperator
+from .circuit_utils import get_gate_instrs, get_outside_qubits, replace_at
+
+
+class QubitIndexSwap(MutationOperator):
+
+    def mutate(self, qc: QuantumCircuit) -> QuantumCircuit:
+        # A gate can be mutated if there is a spare qubit to move onto,
+        # or if it has at least two qubits to swap.
+        eligible = []
+        for index, instr in get_gate_instrs(qc):
+            outside = get_outside_qubits(qc, instr.qubits)
+            if len(outside) > 0 or len(instr.qubits) >= 2:
+                eligible.append((index, instr))
+
+        if len(eligible) == 0:
+            return qc.copy()
+
+        index, instr = random.choice(eligible)
+        qubits = list(instr.qubits)
+        outside = get_outside_qubits(qc, qubits)
+
+        if len(outside) > 0:
+            slot = random.randrange(len(qubits))
+            qubits[slot] = random.choice(outside)
+        else:
+            slots = random.sample(range(len(qubits)), 2)
+            first_qubit = qubits[slots[0]]
+            qubits[slots[0]] = qubits[slots[1]]
+            qubits[slots[1]] = first_qubit
+
+        new_instr = CircuitInstruction(instr.operation, qubits, instr.clbits)
+        return replace_at(qc, index, [new_instr])
 
 
 class QubitPermutation(MutationOperator):

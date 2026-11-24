@@ -10,9 +10,7 @@ import numpy as np
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import Operator
 
-from mutation_testing.control_state import ControlState
-from mutation_testing.control_swap import ControlTargetSwap
-from mutation_testing.global_phase import GlobalPhaseMutation
+from mutation_testing import ControlState, ControlTargetSwap, GlobalPhaseMutation
 
 TRIALS = 200
 
