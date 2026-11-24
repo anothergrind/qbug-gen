@@ -68,7 +68,7 @@ The pipeline maps directly onto the benchmark design: start from **correct seed 
 ### 1. Mutation testing framework (`mutation_testing/`)
 A pluggable Qiskit-based engine for injecting single, labeled software bugs into a circuit. Every operator subclasses `MutationOperator` ([base.py](mutation_testing/base.py)) and implements `mutate(qc) -> QuantumCircuit`, returning a mutated **copy** so the seed is never modified in place. Shared circuit-traversal helpers live in [circuit_utils.py](mutation_testing/circuit_utils.py).
 
-Ten operators are implemented (see [mutations.csv](mutation_testing/mutations.csv) for the authoritative registry):
+Eleven operators are implemented (see [mutations.csv](mutation_testing/mutations.csv) for the authoritative registry):
 
 | Operator | Bug class modeled |
 |---|---|
@@ -79,6 +79,7 @@ Ten operators are implemented (see [mutations.csv](mutation_testing/mutations.cs
 | `EquivalentGateSubstitution` | structural change, identical behavior (stresses oracle strength) |
 | `ReplaceGateSubstitution` | wrong gate of the same arity |
 | `ControlTargetSwap` | wrong control/target wiring |
+| `ControlState` | gate fires on the wrong control state (e.g. \|0⟩ instead of \|1⟩) |
 | `QubitIndexSwap` | off-by-one qubit index |
 | `QubitPermutation` | wrong qubit layout across a region |
 | `InitialStateMutation` | wrong initial state |
@@ -123,6 +124,7 @@ qse/
 │   ├── gate_substitution.py                   # equivalent + replace substitution
 │   ├── measurement_mutator.py                 # measurement insert / delete
 │   ├── control_swap.py                        # control/target swap
+│   ├── control_state.py                       # flip which control state fires
 │   ├── qubit_index_swap.py / qubit_permutation.py
 │   ├── initial_state.py                       # initial-state corruption
 │   ├── mutations.csv                          # registry of supported operators

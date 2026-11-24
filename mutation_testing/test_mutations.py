@@ -6,9 +6,11 @@ killed and would skew kill rates.
 Run from the repo root:  pytest mutation_testing
 """
 
+import numpy as np
 from qiskit import QuantumCircuit
 from qiskit.quantum_info import Operator
 
+from mutation_testing.control_state import ControlState
 from mutation_testing.control_swap import ControlTargetSwap
 from mutation_testing.global_phase import GlobalPhaseMutation
 
@@ -61,3 +63,45 @@ def test_global_phase_mutation_always_changes_the_phase():
     qc.h(0)
     mutants = GlobalPhaseMutation().get_mutants(qc, n=TRIALS)
     assert len(mutants) == TRIALS
+
+
+def test_control_state_makes_cx_fire_on_zero():
+    qc = QuantumCircuit(2)
+    qc.cx(0, 1)
+    mutant = ControlState().mutate(qc)
+
+    # A CX that fires on |0> is the same as: X, CX, X on the control.
+    expected = QuantumCircuit(2)
+    expected.x(0)
+    expected.cx(0, 1)
+    expected.x(0)
+    assert Operator(mutant).equiv(Operator(expected))
+
+    # The original circuit must not change.
+    assert qc.data[0].operation.ctrl_state == 1
+
+
+def test_control_state_picks_a_different_state_for_ccx():
+    qc = QuantumCircuit(3)
+    qc.ccx(0, 1, 2)
+    seen_states = set()
+    for _ in range(TRIALS):
+        mutant = ControlState().mutate(qc)
+        seen_states.add(mutant.data[0].operation.ctrl_state)
+    # CCX normally fires on |11> (state 3); every other state should come up.
+    assert seen_states == {0, 1, 2}
+    assert_never_equivalent(ControlState(), qc)
+
+
+def test_control_state_skips_circuits_without_controlled_gates():
+    qc = QuantumCircuit(2)
+    qc.h(0)
+    qc.x(1)
+    assert ControlState().get_mutants(qc, n=20) == []
+
+
+def test_control_state_skips_gates_that_do_nothing():
+    # A controlled phase of 2*pi is the identity whatever the control state.
+    qc = QuantumCircuit(2)
+    qc.cp(2 * np.pi, 0, 1)
+    assert ControlState().get_mutants(qc, n=20) == []

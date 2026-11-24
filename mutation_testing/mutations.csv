@@ -9,3 +9,4 @@ true,ControlTargetSwap,control_target_swap,"Rewires a randomly chosen controlled
 true,QubitIndexSwap,qubit_index_swap,"Redirects one qubit slot of a randomly chosen gate to a different circuit qubit (or internally swaps slots if needed)."
 true,QubitPermutation,qubit_permutation,"Applies a single random non-identity qubit permutation consistently across a randomly chosen contiguous region of instructions."
 true,InitialStateMutation,initial_state_mutation,"Corrupts initial state by inserting a state-preparation gate at position 0 on a random qubit."
+true,ControlState,control_state,"Changes which control state a randomly chosen controlled gate fires on (e.g. CX fires on |0> instead of |1>)."
