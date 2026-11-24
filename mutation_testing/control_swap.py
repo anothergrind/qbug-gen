@@ -20,10 +20,10 @@ writing quantum circuits by hand or via codegen.
       CX(c, t)  →  CX(q2, t)     # control replaced with a different circuit qubit
 
   Three-qubit gates (CCX / Toffoli, CCZ):
-    Internal swap — any two of the three positions:
+    Internal swap — target with one control:
       CCX(c1, c2, t)  →  CCX(t,  c2, c1)  # swap c1 ↔ t
       CCX(c1, c2, t)  →  CCX(c1, t,  c2)  # swap c2 ↔ t
-      CCX(c1, c2, t)  →  CCX(c2, c1, t)   # swap c1 ↔ c2
+      (c1 ↔ c2 is skipped: the controls are interchangeable, so it's a no-op)
     External redirect:
       CCX(c1, c2, t)  →  CCX(q3, c2, t)   # one position replaced by outside qubit
 
@@ -49,7 +49,6 @@ Useful Qiskit concepts:
 from __future__ import annotations
 
 import random
-from itertools import combinations
 
 from qiskit import QuantumCircuit
 from qiskit.circuit import CircuitInstruction
@@ -77,6 +76,10 @@ THREE_QUBIT_CONTROLLED = {
 
 ALL_CONTROLLED = TWO_QUBIT_CONTROLLED | THREE_QUBIT_CONTROLLED
 
+# Gates unchanged by swapping their qubits (CZ(a,b) == CZ(b,a)); an internal
+# swap would be an equivalent mutant, so these only get an external redirect.
+SYMMETRIC_CONTROLLED = {"cz", "cp", "ccz"}
+
 
 class ControlTargetSwap(MutationOperator):
     """
@@ -102,6 +105,17 @@ class ControlTargetSwap(MutationOperator):
         used_set = set(used)
         return [q for q in qc.qubits if q not in used_set]
 
+    def _should_redirect_externally(self, instr: CircuitInstruction, outside: list) -> bool:
+        """Decide between Strategy A (external redirect) and B (internal swap)."""
+        if len(outside) == 0:
+            return False
+
+        # For a symmetric gate an internal swap changes nothing, so always redirect.
+        if instr.operation.name in SYMMETRIC_CONTROLLED:
+            return True
+
+        return random.random() < self.external_qubit_prob
+
     def _mutate_two_qubit(
         self, qc: QuantumCircuit, idx: int, instr: CircuitInstruction
     ) -> QuantumCircuit:
@@ -117,8 +131,9 @@ class ControlTargetSwap(MutationOperator):
         """
         qubits = list(instr.qubits)
         outside = self._outside_qubits(qc, qubits)
+        use_external = self._should_redirect_externally(instr, outside)
 
-        if outside and random.random() < self.external_qubit_prob:
+        if use_external:
             # Strategy A: redirect one slot to an outside qubit.
             pos = random.randrange(len(qubits))        # 0 = control, 1 = target
             qubits[pos] = random.choice(outside)
@@ -145,15 +160,18 @@ class ControlTargetSwap(MutationOperator):
         """
         qubits = list(instr.qubits)
         outside = self._outside_qubits(qc, qubits)
+        use_external = self._should_redirect_externally(instr, outside)
 
-        if outside and random.random() < self.external_qubit_prob:
+        if use_external:
             # Strategy A: redirect one slot to an outside qubit.
             pos = random.randrange(len(qubits))        # 0=c1, 1=c2, 2=target
             qubits[pos] = random.choice(outside)
         else:
-            # Strategy B: swap any two distinct positions.
-            i, j = random.choice(list(combinations(range(3), 2)))
-            qubits[i], qubits[j] = qubits[j], qubits[i]
+            # Strategy B: swap the target with one control. c1<->c2 is skipped
+            # because CCX(c1, c2, t) == CCX(c2, c1, t).
+            control_pos = random.choice([0, 1])
+            target_pos = 2
+            qubits[control_pos], qubits[target_pos] = qubits[target_pos], qubits[control_pos]
 
         new_instr = CircuitInstruction(instr.operation, qubits, instr.clbits)
         return replace_at(qc, idx, [new_instr])
@@ -165,10 +183,20 @@ class ControlTargetSwap(MutationOperator):
     def mutate(self, qc: QuantumCircuit) -> QuantumCircuit:
         gate_instrs = get_gate_instrs(qc)
 
-        eligible = [
-            (idx, instr) for idx, instr in gate_instrs
-            if getattr(instr.operation, "name", None) in ALL_CONTROLLED
-        ]
+        eligible = []
+        for idx, instr in gate_instrs:
+            name = instr.operation.name
+            if name not in ALL_CONTROLLED:
+                continue
+
+            # A symmetric gate can only be redirected to an outside qubit,
+            # so skip it when every qubit in the circuit is already in use.
+            if name in SYMMETRIC_CONTROLLED:
+                outside = self._outside_qubits(qc, list(instr.qubits))
+                if len(outside) == 0:
+                    continue
+
+            eligible.append((idx, instr))
 
         if not eligible:
             return qc.copy()
