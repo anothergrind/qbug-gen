@@ -4,7 +4,7 @@ Global Phase Mutation Operator
 Mutates the circuit's global_phase by adding or subtracting a random phase shift.
 
 What this operator does:
-  1. Randomly choose a phase shift (π/4, π/2, π, 2π, etc.)
+  1. Randomly choose a phase shift (π/4, π/2, π, 3π/2)
   2. Either add or subtract it from the current global_phase
   3. Return the mutated circuit
 
@@ -17,7 +17,13 @@ Why it matters:
   Global phase is semantically crucial for controlled operations and
   when circuits are composed. Transpiler passes must preserve it, but
   many incorrectly add spurious phase or accumulate duplicate phase during
-  composition. Your current tool doesn't mutate global_phase at all.
+  composition.
+
+Oracle note:
+  Global phase never changes measurement counts, so these mutants can only be
+  killed by a unitary-level oracle (e.g. Operator(a) == Operator(b), which is
+  phase-sensitive) or by using the circuit as a controlled sub-circuit. Don't
+  count survivors against a counts-based test suite.
 
 Relevant Qiskit docs:
   - QuantumCircuit.global_phase:
@@ -40,8 +46,7 @@ PHASE_SHIFTS = [
     np.pi / 4,
     np.pi / 2,
     np.pi,
-    2 * np.pi,
-    3 * np.pi / 2,
+    3 * np.pi / 2,  # 2π is omitted: phase wraps mod 2π, so it would be a no-op
 ]
 
 
