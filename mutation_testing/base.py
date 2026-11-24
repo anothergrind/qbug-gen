@@ -28,5 +28,14 @@ class MutationOperator(abc.ABC):
         ...
 
     def get_mutants(self, qc: QuantumCircuit, n: int = 1) -> list[QuantumCircuit]:
-        """Generate n independently mutated copies of the circuit."""
-        return [self.mutate(qc) for _ in range(n)]
+        """Generate up to n independently mutated copies of the circuit.
+
+        Attempts that leave the circuit unchanged (operator not applicable, or
+        a no-op edit) are dropped, so they can't be counted as surviving mutants.
+        """
+        mutants = []
+        for _ in range(n):
+            mutant = self.mutate(qc)
+            if mutant != qc:
+                mutants.append(mutant)
+        return mutants
