@@ -58,11 +58,18 @@ def test_ccx_internal_swap_never_swaps_the_two_controls():
     assert_never_equivalent(ControlTargetSwap(), qc)
 
 
-def test_global_phase_mutation_always_changes_the_phase():
+def test_global_phase_mutation_sets_phase_to_zero():
+    qc = QuantumCircuit(1, global_phase=np.pi / 2)
+    qc.h(0)
+    mutant = GlobalPhaseMutation().mutate(qc)
+    assert mutant.global_phase == 0
+    assert qc.global_phase == np.pi / 2  # original unchanged
+
+
+def test_global_phase_mutation_skips_zero_phase():
     qc = QuantumCircuit(1)
     qc.h(0)
-    mutants = GlobalPhaseMutation().get_mutants(qc, n=TRIALS)
-    assert len(mutants) == TRIALS
+    assert GlobalPhaseMutation().get_mutants(qc, n=20) == []
 
 
 def test_control_state_makes_cx_fire_on_zero():
