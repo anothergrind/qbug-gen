@@ -1,158 +1,117 @@
 """
-Equivalent Gate Substitution Mutation Operator
-================================================
-Replaces a gate with a semantically equivalent sequence of gates.
+EquivalentGateSubstitution: replaces a gate with gates that do exactly the same
+thing. The circuit's behaviour doesn't change, so this tests how strict the
+test oracle is (see Nielsen & Chuang 4.2):
+    X -> H Z H     Z -> H X H     S -> T T
+    CX(c, t) -> H(t) CZ(c, t) H(t)     CZ(c, t) -> H(t) CX(c, t) H(t)
 
-The mutated circuit produces the same output distribution as the
-original on all inputs — the bug is purely structural. This makes it
-the hardest operator for a test suite to catch, and the most
-research-relevant: it stress-tests oracle strength (see README).
-
-Gate equivalences used here (all exact, no global-phase issues):
-
-  Single-qubit:
-    X(q)  →  H(q), Z(q), H(q)      because HZH = X
-    Z(q)  →  H(q), X(q), H(q)      because HXH = Z
-    S(q)  →  T(q), T(q)            because T² = S = Z^0.5
-
-  Two-qubit:
-    CX(c,t)  →  H(t), CZ(c,t), H(t)
-    CZ(c,t)  →  H(t), CX(c,t), H(t)
-
-  Reference: Nielsen & Chuang §4.2
-  Gate library: https://docs.quantum.ibm.com/api/qiskit/circuit_library
-
-Useful Qiskit concepts:
-  - instr.operation.name — string gate name ('h', 'x', 'cx', etc.)
-  - instr.qubits — tuple of Qubit objects the instruction acts on
-  - CircuitInstruction(gate, qubits) — wraps a gate into an instruction
-    Docs: https://docs.quantum.ibm.com/api/qiskit/qiskit.circuit.CircuitInstruction
-  - replace_at() in circuit_utils.py swaps one instruction for a list
+ReplaceGateSubstitution: replaces a gate with a different gate on the same
+qubits ("wrong gate" bug).
 """
-
-from __future__ import annotations
 
 import random
 
 from qiskit import QuantumCircuit
 from qiskit.circuit import CircuitInstruction
-from qiskit.circuit.library import (
-    HGate,
-    XGate,
-    YGate,
-    ZGate,
-    SGate,
-    TGate,
-    CXGate,
-    CZGate,
-)
+from qiskit.circuit.library import CXGate, CZGate, HGate, TGate, XGate, ZGate
 
 from .base import MutationOperator
-from .circuit_utils import get_gate_instrs, replace_at
+from .circuit_utils import SINGLE_QUBIT_GATES, TWO_QUBIT_GATES, get_gate_instrs, replace_at
 
 
-SINGLE_QUBIT_GATES = [HGate(), XGate(), YGate(), ZGate(), SGate(), TGate()]
-TWO_QUBIT_GATES = [CXGate(), CZGate()]
-
-
-def _equivalences(instr: CircuitInstruction) -> list[list[CircuitInstruction]]:
-    """Return all known equivalent sequences for instr, or None if unsupported.
-
-    Each entry is a list of CircuitInstructions that together are
-    semantically equivalent to instr.
-    """
-    name   = instr.operation.name
-    qubits = instr.qubits
+def equivalent_sequence(instr):
+    """Return a list of instructions that does the same as instr, or None if there isn't one."""
+    name = instr.operation.name
 
     if name == "x":
-        q = qubits[0]
-        return [[CircuitInstruction(HGate(), [q]),
-                 CircuitInstruction(ZGate(), [q]),
-                 CircuitInstruction(HGate(), [q])]]
+        q = instr.qubits[0]
+        return [
+            CircuitInstruction(HGate(), [q]),
+            CircuitInstruction(ZGate(), [q]),
+            CircuitInstruction(HGate(), [q]),
+        ]
 
     if name == "z":
-        q = qubits[0]
-        return [[CircuitInstruction(HGate(), [q]),
-                 CircuitInstruction(XGate(), [q]),
-                 CircuitInstruction(HGate(), [q])]]
+        q = instr.qubits[0]
+        return [
+            CircuitInstruction(HGate(), [q]),
+            CircuitInstruction(XGate(), [q]),
+            CircuitInstruction(HGate(), [q]),
+        ]
 
     if name == "s":
-        q = qubits[0]
-        return [[CircuitInstruction(TGate(), [q]),
-                 CircuitInstruction(TGate(), [q])]]
+        q = instr.qubits[0]
+        return [
+            CircuitInstruction(TGate(), [q]),
+            CircuitInstruction(TGate(), [q]),
+        ]
 
     if name == "cx":
-        c, t = qubits
-        return [[CircuitInstruction(HGate(),  [t]),
-                 CircuitInstruction(CZGate(), [c, t]),
-                 CircuitInstruction(HGate(),  [t])]]
+        control = instr.qubits[0]
+        target = instr.qubits[1]
+        return [
+            CircuitInstruction(HGate(), [target]),
+            CircuitInstruction(CZGate(), [control, target]),
+            CircuitInstruction(HGate(), [target]),
+        ]
 
     if name == "cz":
-        c, t = qubits
-        return [[CircuitInstruction(HGate(),  [t]),
-                 CircuitInstruction(CXGate(), [c, t]),
-                 CircuitInstruction(HGate(),  [t])]]
+        control = instr.qubits[0]
+        target = instr.qubits[1]
+        return [
+            CircuitInstruction(HGate(), [target]),
+            CircuitInstruction(CXGate(), [control, target]),
+            CircuitInstruction(HGate(), [target]),
+        ]
 
     return None
 
 
+def other_gates_of_same_size(instr) -> list:
+    """Return the gates from our pools that act on as many qubits as instr, except instr's own gate."""
+    num_qubits = instr.operation.num_qubits
+    if num_qubits == 1:
+        pool = SINGLE_QUBIT_GATES
+    elif num_qubits == 2:
+        pool = TWO_QUBIT_GATES
+    else:
+        return []
+
+    others = []
+    for gate in pool:
+        if gate.name != instr.operation.name:
+            others.append(gate)
+    return others
+
+
 class EquivalentGateSubstitution(MutationOperator):
-    """Replaces one gate with a semantically equivalent gate sequence."""
 
     def mutate(self, qc: QuantumCircuit) -> QuantumCircuit:
-        gate_instrs = get_gate_instrs(qc)
+        eligible = []
+        for index, instr in get_gate_instrs(qc):
+            if equivalent_sequence(instr) is not None:
+                eligible.append((index, instr))
 
-        # Filter to only instructions that have a known equivalence.
-        eligible = [
-            (idx, instr) for idx, instr in gate_instrs
-            if _equivalences(instr) is not None
-        ]
-
-        if not eligible:
+        if len(eligible) == 0:
             return qc.copy()
 
-        # Randomly choose one eligible gate and one of its equivalent sequences.
-        idx, instr = random.choice(eligible)
-        candidates = _equivalences(instr)
-        replacement = random.choice(candidates)
+        index, instr = random.choice(eligible)
+        return replace_at(qc, index, equivalent_sequence(instr))
 
-        return replace_at(qc, idx, replacement)
 
 class ReplaceGateSubstitution(MutationOperator):
-    """Replace one random non-measurement gate with a different gate of the same arity."""
 
     def mutate(self, qc: QuantumCircuit) -> QuantumCircuit:
-        # (index, CircuitInstruction) pairs for every non-measurement gate
-        gate_instrs = get_gate_instrs(qc)
-
-        # list of gates we can change (must have a valid replacement)
         eligible = []
-        for idx, instr in gate_instrs:
-            arity = instr.operation.num_qubits
-            pool = []
+        for index, instr in get_gate_instrs(qc):
+            replacements = other_gates_of_same_size(instr)
+            if len(replacements) > 0:
+                eligible.append((index, instr, replacements))
 
-            if arity == 1:
-                # Add every 1-qubit gate that isn't the current gate
-                for g in SINGLE_QUBIT_GATES:
-                    if g.name != instr.operation.name:
-                        pool.append(g)
-            elif arity == 2:
-                # Add every 2-qubit gate that isn't the current gate
-                for g in TWO_QUBIT_GATES:
-                    if g.name != instr.operation.name:
-                        pool.append(g)
-            # We don't care about qubits that are greater than 2, so the pool stays empty
-
-            if pool:
-                eligible.append((idx, instr, pool))
-
-        if not eligible:
+        if len(eligible) == 0:
             return qc.copy()
 
-        # Pick a random gate to replace and a random substitute from its pool
-        idx, instr, replacement_pool = random.choice(eligible)
-        new_gate = random.choice(replacement_pool)
-
-        replacement = [CircuitInstruction(new_gate, instr.qubits, instr.clbits)]
-
-        return replace_at(qc, idx, replacement)
+        index, instr, replacements = random.choice(eligible)
+        new_gate = random.choice(replacements)
+        new_instr = CircuitInstruction(new_gate, instr.qubits, instr.clbits)
+        return replace_at(qc, index, [new_instr])
